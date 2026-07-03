@@ -1,0 +1,43 @@
+services:
+  api:
+    build: ./backend
+    container_name: portfolium-api
+    restart: unless-stopped
+    expose:
+      - "8000"
+    env_file:
+      - ./backend/.env
+    networks:
+      - backend
+
+  web:
+    build: ./frontend
+    container_name: portfolium-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    expose:
+      - "80"
+    networks:
+      - backend
+      - coolify
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
+      # HTTPS router
+      - "traefik.http.routers.portfolium-app.rule=Host(`portfolium.io.vn`)"
+      - "traefik.http.routers.portfolium-app.entrypoints=https"
+      - "traefik.http.routers.portfolium-app.tls.certresolver=letsencrypt"
+      - "traefik.http.services.portfolium-app.loadbalancer.server.port=80"
+      # HTTP router — required for ACME HTTP-01 challenge + redirect to HTTPS
+      - "traefik.http.routers.portfolium-app-http.rule=Host(`portfolium.io.vn`)"
+      - "traefik.http.routers.portfolium-app-http.entrypoints=http"
+      - "traefik.http.routers.portfolium-app-http.middlewares=portfolium-app-https-redirect"
+      - "traefik.http.middlewares.portfolium-app-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.portfolium-app-https-redirect.redirectscheme.permanent=true"
+
+networks:
+  backend:
+    external: true
+  coolify:
+    external: true
