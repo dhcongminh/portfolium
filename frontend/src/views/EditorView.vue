@@ -147,8 +147,8 @@
               <div class="field"><label>Description</label><textarea v-model="proj.description" class="input" rows="2"></textarea></div>
               <div class="field">
                 <label>Tech (comma separated)</label>
-                <input :value="(proj.tech || []).join(', ')" class="input"
-                       @input="proj.tech = $event.target.value.split(',').map((x) => x.trim()).filter(Boolean)" />
+                <input :value="(proj.tech || []).join(', ')" class="input" placeholder="Vue, FastAPI, Docker"
+                       @change="proj.tech = $event.target.value.split(',').map((x) => x.trim()).filter(Boolean)" />
               </div>
               <button class="btn btn-danger btn-sm" @click="d.projects.splice(i, 1)">Remove</button>
             </div>
